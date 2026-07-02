@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}SEO Google Search Tool{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <style>
+    /* Critical layout — sidebar luôn hiển thị kể cả khi CSS ngoài chưa load */
+    body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: #0f1419; color: #e7ecf1; }
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 220px; min-width: 220px; flex-shrink: 0;
+      background: #1a2332; border-right: 1px solid #2d3640;
+      padding: 20px 14px; box-sizing: border-box;
+    }
+    .main-content { flex: 1; padding: 24px; min-width: 0; }
+    .brand { font-weight: 700; color: #238636; font-size: 1rem; }
+    .brand-sub { color: #8b949e; font-size: 0.75rem; margin-bottom: 20px; }
+    .nav-section { font-size: 0.7rem; text-transform: uppercase; color: #8b949e; margin: 14px 0 6px; letter-spacing: 0.05em; }
+    .nav-link {
+      display: block; padding: 9px 12px; border-radius: 8px;
+      color: #e7ecf1; text-decoration: none; margin-bottom: 4px; font-size: 0.9rem;
+    }
+    .nav-link:hover { background: #0d1117; }
+    .nav-link.active { background: #238636; color: #fff; }
+    .topbar {
+      display: none; background: #1a2332; border-bottom: 1px solid #2d3640;
+      padding: 10px 16px; gap: 8px; flex-wrap: wrap; align-items: center;
+    }
+    .topbar .brand { margin-right: auto; }
+    .topbar .nav-link { display: inline-block; padding: 6px 12px; margin: 0; font-size: 0.85rem; }
+    @media (max-width: 768px) {
+      .app-shell { flex-direction: column; }
+      .sidebar { width: 100%; min-width: 0; border-right: none; border-bottom: 1px solid #2d3640; }
+      .topbar { display: flex; }
+    }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body data-page="{% block page_id %}home{% endblock %}">
+
+  <header class="topbar">
+    <span class="brand">SEO Tool</span>
+    <a href="/" class="nav-link{% if active_nav == 'home' %} active{% endif %}">Tổng quan</a>
+    <a href="/traffic" class="nav-link{% if active_nav == 'traffic' %} active{% endif %}">Traffic</a>
+    <a href="/seo" class="nav-link{% if active_nav == 'seo' %} active{% endif %}">Ranking</a>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">SEO Google Search</div>
+      <div class="brand-sub">Automation Tool</div>
+      <nav>
+        <div class="nav-section">Menu chính</div>
+        <a href="/" class="nav-link{% if active_nav == 'home' %} active{% endif %}">📊 Tổng quan</a>
+        <a href="/traffic" class="nav-link{% if active_nav == 'traffic' %} active{% endif %}">🚀 Traffic Bot</a>
+        <a href="/seo" class="nav-link{% if active_nav == 'seo' %} active{% endif %}">📈 Theo dõi Ranking</a>
+        <div class="nav-section">Hệ thống</div>
+        <a href="/settings" class="nav-link{% if active_nav == 'settings' %} active{% endif %}">⚙ Settings</a>
+        <a href="/#proxy-panel" class="nav-link">Cài đặt Proxy</a>
+      </nav>
+
+      <div class="sidebar-proxy-box">
+        <div class="sidebar-proxy-title">Chế độ kết nối</div>
+        <label class="checkbox-row sidebar-proxy-check">
+          <input type="checkbox" id="global-use-proxy">
+          <span>Bật proxy VPSTTT</span>
+        </label>
+        <p id="global-proxy-hint" class="sidebar-proxy-hint">Tắt = chạy bằng IP máy (không cần proxy). Whitelist IP máy trên panel VPSTTT trước khi bật.</p>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <div id="proxy-mode-banner" class="proxy-mode-banner"></div>
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <script src="/static/app.js?v=20260609b"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      App.initGlobalProxy();
+    });
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

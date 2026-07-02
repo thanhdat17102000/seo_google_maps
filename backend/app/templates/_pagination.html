@@ -1,0 +1,26 @@
+{% if pagination and pagination.total > 0 %}
+<nav class="pagination-bar">
+  <div class="pagination-info">
+    Trang {{ pagination.page }} / {{ pagination.total_pages }} · {{ pagination.total }} mục
+  </div>
+  <div class="pagination-controls">
+    <label class="pagination-size-label">
+      <select class="pagination-size-select" aria-label="Số dòng mỗi trang" onchange="location.href='{{ pagination_base_url }}?page=1&page_size=' + this.value">
+        <option value="10" {% if pagination.page_size == 10 %}selected{% endif %}>10 / trang</option>
+        <option value="20" {% if pagination.page_size == 20 %}selected{% endif %}>20 / trang</option>
+        <option value="50" {% if pagination.page_size == 50 %}selected{% endif %}>50 / trang</option>
+      </select>
+    </label>
+    {% if pagination.page > 1 %}
+    <a href="{{ pagination_base_url }}?page={{ pagination.page - 1 }}&page_size={{ pagination.page_size }}" class="btn btn-sm btn-secondary">« Trước</a>
+    {% else %}
+    <button type="button" class="btn btn-sm btn-secondary" disabled>« Trước</button>
+    {% endif %}
+    {% if pagination.page < pagination.total_pages %}
+    <a href="{{ pagination_base_url }}?page={{ pagination.page + 1 }}&page_size={{ pagination.page_size }}" class="btn btn-sm btn-secondary">Sau »</a>
+    {% else %}
+    <button type="button" class="btn btn-sm btn-secondary" disabled>Sau »</button>
+    {% endif %}
+  </div>
+</nav>
+{% endif %}

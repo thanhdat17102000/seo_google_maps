@@ -1,0 +1,13 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8767:8767"
+    volumes:
+      - ./seo.db:/app/seo.db
+      - ./config.yaml:/app/config.yaml
+      - ./logs:/app/logs
+    environment:
+      - VPSTTT_API_TOKEN=${VPSTTT_API_TOKEN:-}
+      - APP_API_KEY=${APP_API_KEY:-}
+    restart: unless-stopped

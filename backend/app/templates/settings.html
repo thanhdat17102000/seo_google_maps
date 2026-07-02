@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Settings — SEO Google Search Tool{% endblock %}
+{% block page_id %}settings{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Settings</h1>
+  <p>Chỉnh traffic bot runtime (lưu vào config/settings.yaml)</p>
+</div>
+
+<div class="card">
+  <h2>Traffic Bot</h2>
+  <form id="settings-traffic-form">
+    <label for="set-duration-min">Session duration min (phút)</label>
+    <input type="number" id="set-duration-min" min="1" max="30" value="3">
+
+    <label for="set-duration-max">Session duration max (phút)</label>
+    <input type="number" id="set-duration-max" min="1" max="60" value="4">
+
+    <label for="set-max-pages">Max SERP pages / search query</label>
+    <input type="number" id="set-max-pages" min="1" max="40" value="20">
+
+    <label for="set-max-concurrent">Max Chrome song song / phiên</label>
+    <input type="number" id="set-max-concurrent" min="1" max="8" value="2">
+
+    <button type="submit" class="btn">Lưu</button>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => App.initSettings());
+</script>
+{% endblock %}

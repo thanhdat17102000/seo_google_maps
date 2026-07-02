@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Tổng quan — SEO Google Search Tool{% endblock %}
+{% block page_id %}home{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Tổng quan</h1>
+  <p>Quản lý Traffic Bot và theo dõi thứ hạng Google tại một nơi</p>
+</div>
+
+<div class="stats-row" id="overview-stats">
+  <div class="stat-card"><div class="stat-value" id="stat-traffic-campaigns">—</div><div class="stat-label">Traffic campaigns</div></div>
+  <div class="stat-card"><div class="stat-value" id="stat-traffic-sessions">—</div><div class="stat-label">Traffic sessions</div></div>
+  <div class="stat-card"><div class="stat-value" id="stat-seo-campaigns">—</div><div class="stat-label">SEO campaigns</div></div>
+  <div class="stat-card"><div class="stat-value" id="stat-seo-sessions">—</div><div class="stat-label">SEO sessions</div></div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Traffic Bot</h2>
+    <p style="color:var(--muted);font-size:0.9rem;margin-top:0;">Giả lập người dùng search Google → click website → duyệt trang.</p>
+    <div class="toolbar">
+      <a href="/traffic" class="btn">Mở Traffic Bot</a>
+      <a href="/traffic#sessions" class="btn btn-secondary">Xem sessions</a>
+    </div>
+    <div id="recent-traffic-sessions"></div>
+  </div>
+
+  <div class="card">
+    <h2>Theo dõi Ranking</h2>
+    <p style="color:var(--muted);font-size:0.9rem;margin-top:0;">Đo thứ hạng keyword trên Google SERP qua Chrome + CDP.</p>
+    <div class="toolbar">
+      <a href="/seo" class="btn">Mở SEO Ranking</a>
+      <a href="/seo#ranks" class="btn btn-secondary">Lịch sử rank</a>
+    </div>
+    <div id="recent-seo-sessions"></div>
+  </div>
+</div>
+
+<div class="card" id="proxy-panel">
+  <h2>Proxy VPSTTT</h2>
+  <div id="proxy-status" class="proxy-status">Đang tải...</div>
+  <div class="toolbar" style="margin-top:12px;">
+    <button type="button" class="btn btn-secondary" id="btn-proxy-test">Test kết nối</button>
+    <button type="button" class="btn btn-warning" id="btn-proxy-rotate">Xoay IP</button>
+  </div>
+  <div id="proxy-result"></div>
+  <p style="color:var(--muted);font-size:0.8rem;margin-bottom:0;">
+    Toggle proxy ở sidebar trái. Token VPSTTT cấu hình trong <code>config.yaml</code> khi cần dùng proxy.
+  </p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    App.initHome();
+  });
+</script>
+{% endblock %}

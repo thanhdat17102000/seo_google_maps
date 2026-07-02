@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Traffic Bot — SEO Google Search Tool{% endblock %}
+{% block page_id %}traffic{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Traffic Bot</h1>
+  <p>1 phiên = 1 IP. Trong phiên chạy nhiều Chrome (mỗi keyword × engine), mỗi Chrome xong thì đóng và xóa data.</p>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Tạo campaign</h2>
+    <form id="traffic-campaign-form">
+      <label for="traffic-name">Tên campaign</label>
+      <input type="text" id="traffic-name" placeholder="VD: Buff traffic tháng 3" required>
+
+      <label for="traffic-keywords">Keywords (mỗi dòng 1 keyword)</label>
+      <textarea id="traffic-keywords" rows="4" placeholder="dịch vụ seo&#10;thiết kế web" required></textarea>
+      <p style="color:var(--muted);font-size:0.8rem;margin:4px 0 12px;">Keyword đầu tiên dùng làm legacy field khi export.</p>
+
+      <label for="traffic-website">Website đích</label>
+      <input type="text" id="traffic-website" placeholder="VD: example.com" required>
+
+      <fieldset style="border:none;padding:0;margin:0 0 12px">
+        <legend style="font-size:0.9rem;margin-bottom:8px">Công cụ search (tùy chọn, chọn nhiều)</legend>
+        <label style="display:inline-flex;align-items:center;gap:6px;margin-right:12px">
+          <input type="checkbox" name="traffic-engine" value="google" checked> Google
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:6px;margin-right:12px">
+          <input type="checkbox" name="traffic-engine" value="yahoo"> Yahoo
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:6px">
+          <input type="checkbox" name="traffic-engine" value="duckduckgo"> DuckDuckGo
+        </label>
+      </fieldset>
+
+      <label for="traffic-session-count">Số phiên chạy khi Start</label>
+      <input type="number" id="traffic-session-count" value="1" min="1">
+      <p style="color:var(--muted);font-size:0.8rem;margin:4px 0 0;">
+        Mỗi phiên = <strong>1 IP mới</strong> (trừ <code>dev_mode</code>). Không phải số Chrome.
+      </p>
+
+      <p id="traffic-run-estimate" style="color:var(--accent,#58a6ff);font-size:0.85rem;margin:12px 0 0;padding:10px 12px;background:var(--surface-2,#161b22);border-radius:6px;border:1px solid var(--border,#30363d);">
+        Ước tính: nhập keywords để xem số Chrome/phiên.
+      </p>
+      <p id="traffic-config-hint" style="color:var(--muted);font-size:0.8rem;margin:8px 0 0;">
+        Đang tải cấu hình...
+      </p>
+
+      <button type="submit" class="btn">Tạo campaign</button>
+    </form>
+    <div id="traffic-form-result"></div>
+  </div>
+
+  <div class="card">
+    <h2>Phiên vs Chrome — đọc trước khi chạy</h2>
+    <ol style="color:var(--muted);font-size:0.9rem;margin:0;padding-left:20px;line-height:1.7;">
+      <li><strong>Phiên</strong> = 1 IP cố định (VPSTTT hoặc IP trực tiếp).</li>
+      <li><strong>Chrome</strong> = mở browser mới → search 1 keyword trên 1 engine → vào site → <strong>đóng &amp; xóa toàn bộ data</strong> (cookies, cache).</li>
+      <li>Trong 1 phiên: chạy nhiều Chrome = keywords × engines (giới hạn <code>max_keywords_per_phien</code>).</li>
+      <li>Số Chrome <strong>song song</strong> trong phiên: <code>max_concurrent_browsers</code> (cùng IP phiên).</li>
+      <li>Hết phiên → phiên tiếp theo lấy <strong>IP mới</strong> (trừ khi <code>dev_mode: true</code>).</li>
+    </ol>
+    <p style="color:var(--muted);font-size:0.85rem;margin:12px 0 0;">
+      Proxy: sidebar trái → <strong>Chế độ kết nối</strong>. Whitelist IP máy trên VPSTTT trước khi bật proxy.
+    </p>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Thống kê</h2>
+  <div id="traffic-charts"></div>
+</div>
+
+<div class="card">
+  <h2>Danh sách campaigns</h2>
+  <div class="toolbar">
+    <button type="button" class="btn btn-secondary" id="btn-traffic-refresh">Làm mới</button>
+    <button type="button" class="btn btn-danger" id="btn-traffic-purge">Xóa tất cả</button>
+  </div>
+  <div id="traffic-campaigns-list"></div>
+  <div id="traffic-campaigns-pagination" class="pagination-bar"></div>
+</div>
+
+<div class="card" id="phiens">
+  <h2>Phiên (1 IP — nhiều Chrome bên trong)</h2>
+  <div class="toolbar">
+    <button type="button" class="btn btn-secondary" id="btn-traffic-phiens-refresh">Làm mới</button>
+    <label class="filter-label">
+      Campaign
+      <select id="traffic-filter-campaign-phien">
+        <option value="">Tất cả</option>
+      </select>
+    </label>
+    <span style="color:var(--muted);font-size:0.8rem;">Tiến độ = Chrome đã chạy / tổng Chrome trong phiên</span>
+  </div>
+  <div id="traffic-phiens-list"></div>
+  <div id="traffic-phiens-pagination" class="pagination-bar"></div>
+  <div id="traffic-phien-detail" style="margin-top:16px;display:none"></div>
+</div>
+
+<div class="card" id="sessions">
+  <h2>Chrome runs (mỗi dòng = 1 lần mở browser)</h2>
+  <div class="toolbar">
+    <button type="button" class="btn btn-secondary" id="btn-traffic-sessions-refresh">Làm mới</button>
+    <button type="button" class="btn btn-danger" id="btn-traffic-stop">Dừng queue</button>
+    <button type="button" class="btn btn-secondary" id="btn-traffic-export">Export CSV</button>
+    <label class="filter-label">
+      Status
+      <select id="traffic-filter-status">
+        <option value="">Tất cả</option>
+        <option value="running">running</option>
+        <option value="completed">completed</option>
+        <option value="failed">failed</option>
+        <option value="captcha_blocked">captcha_blocked</option>
+        <option value="cancelled">cancelled</option>
+      </select>
+    </label>
+    <span style="color:var(--muted);font-size:0.8rem;">Real-time qua SSE</span>
+  </div>
+  <div id="traffic-sessions-list"></div>
+  <div id="traffic-sessions-pagination" class="pagination-bar"></div>
+</div>
+
+<div class="card" id="ranks">
+  <h2>Lịch sử rank</h2>
+  <div class="toolbar">
+    <button type="button" class="btn btn-secondary" id="btn-traffic-ranks-refresh">Làm mới</button>
+  </div>
+  <div id="traffic-ranks-list"></div>
+  <div id="traffic-ranks-pagination" class="pagination-bar"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    App.initTraffic();
+  });
+</script>
+{% endblock %}

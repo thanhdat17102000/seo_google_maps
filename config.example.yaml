@@ -1,0 +1,52 @@
+# Copy to config.yaml and fill in values
+
+app:
+  host: "127.0.0.1"
+  port: 8765
+  data_dir: "data"
+  db_file: "seo.db"
+  dev_mode: false  # true = không rotate IP giữa các phiên
+
+chrome:
+  # Leave empty to auto-detect Chrome on Windows
+  executable_path: ""
+  lang: "vi-VN"
+  window_width_min: 1280
+  window_width_max: 1920
+  window_height_min: 720
+  window_height_max: 1080
+
+vpsttt:
+  enabled: false  # bật/tắt proxy thực tế qua checkbox sidebar dashboard
+  api_token: "YOUR_VPSTTT_TOKEN"
+  api_url: "https://proxy.webtui.vn/api.php"
+  api_port: 443
+  proxy_id: 0
+  rotate_after_sessions: 20
+  rotation_wait_seconds: 60
+
+seo:
+  google_url: "https://www.google.com"
+  max_serp_pages: 5
+  dwell_seconds_min: 4
+  dwell_seconds_max: 7
+  click_if_rank_within: 50
+
+traffic_bot:
+  enabled: true
+  page_dwell_seconds_min: 4
+  page_dwell_seconds_max: 7
+  target_site_dwell_seconds_min: 30
+  target_site_dwell_seconds_max: 90
+  scroll_interval_min: 1
+  scroll_interval_max: 2
+  max_pages_search: 20
+  keyword_fallback_enabled: true  # sau N trang miss → search "keyword + brand" thêm N trang
+  max_internal_nav_depth: 0
+  max_actions_per_session: 20
+  inter_browser_delay_min: 5
+  inter_browser_delay_max: 15
+  max_concurrent_browsers: 2  # số Chrome chạy song song trong 1 phiên (cùng IP)
+  max_keywords_per_phien: 5  # 0 = tất cả keywords/phiên
+  debug_serp_capture: false
+  debug_html_max_bytes: 524288

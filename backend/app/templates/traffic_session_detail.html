@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Traffic Session #{{ traffic_session.id }}{% endblock %}
+{% block page_id %}traffic-session{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Traffic Session #{{ traffic_session.id }}</h1>
+  <p><a href="/traffic#sessions">← Quay lại Traffic Bot</a></p>
+</div>
+
+<div class="card">
+  <h2>Tóm tắt</h2>
+  {% if debug_bundle_available %}
+  <p style="margin-bottom:12px">
+    <a class="btn btn-primary" href="/api/traffic/sessions/{{ traffic_session.id }}/debug-bundle" download>
+      Tải debug bundle (.zip)
+    </a>
+  </p>
+  {% endif %}
+  <table class="meta-table">
+    <tr><th>Campaign</th><td><a href="/traffic">#{{ traffic_session.campaign_id }}</a></td></tr>
+    {% if traffic_session.phien_id %}
+    <tr><th>Phiên</th><td><a href="/traffic#phiens">#{{ traffic_session.phien_id }}</a></td></tr>
+    {% endif %}
+    {% if traffic_session.keyword %}
+    <tr><th>Keyword</th><td>{{ traffic_session.keyword }}</td></tr>
+    {% endif %}
+    {% if search_keyword_used and search_keyword_used != traffic_session.keyword %}
+    <tr><th>Search query{% if fallback_used %} (fallback){% endif %}</th><td>{{ search_keyword_used }}</td></tr>
+    {% endif %}
+    <tr><th>Search engine</th><td>{{ traffic_session.search_engine or 'google' }}</td></tr>
+    <tr><th>Status</th><td><span class="badge badge-{{ traffic_session.status }}">{{ traffic_session.status }}</span></td></tr>
+    <tr><th>Proxy</th><td>{{ traffic_session.proxy_ip or '—' }}{% if traffic_session.proxy_endpoint %} ({{ traffic_session.proxy_endpoint }}){% endif %}</td></tr>
+    <tr><th>Rank</th><td>{% if traffic_session.rank %}#{{ traffic_session.rank }} (trang {{ traffic_session.serp_page }}){% else %}Không tìm thấy / chưa quét{% endif %}</td></tr>
+    {% if traffic_session.result_url %}
+    <tr><th>URL kết quả</th><td><a href="{{ traffic_session.result_url }}" target="_blank" rel="noopener">{{ traffic_session.result_url }}</a></td></tr>
+    {% endif %}
+    <tr><th>Actions</th><td>{{ traffic_session.actions_count or 0 }}</td></tr>
+    <tr><th>Duration</th><td>{% if traffic_session.duration_seconds %}{{ traffic_session.duration_seconds }}s{% else %}—{% endif %}</td></tr>
+    <tr><th>Bắt đầu</th><td>{% if traffic_session.started_at %}{{ traffic_session.started_at.strftime('%d/%m/%Y %H:%M:%S') }}{% else %}—{% endif %}</td></tr>
+    <tr><th>Kết thúc</th><td>{% if traffic_session.ended_at %}{{ traffic_session.ended_at.strftime('%d/%m/%Y %H:%M:%S') }}{% else %}—{% endif %}</td></tr>
+    {% if traffic_session.error_message %}
+    <tr><th>Lỗi</th><td style="color:#f85149">{{ traffic_session.error_message }}</td></tr>
+    {% endif %}
+  </table>
+</div>
+
+{% if debug_screenshots %}
+<div class="card">
+  <h2>SERP debug screenshots</h2>
+  <div style="display:flex;flex-wrap:wrap;gap:16px">
+    {% for shot in debug_screenshots %}
+    <figure style="margin:0;max-width:320px">
+      <figcaption style="font-size:12px;color:#8b949e;margin-bottom:6px">Trang {{ shot.page }}</figcaption>
+      <a href="{{ shot.url }}" target="_blank" rel="noopener">
+        <img src="{{ shot.url }}" alt="SERP page {{ shot.page }}" style="max-width:100%;border:1px solid #30363d;border-radius:6px" />
+      </a>
+    </figure>
+    {% endfor %}
+  </div>
+  {% if debug_manifest and debug_manifest.pages_captured %}
+  <table class="meta-table" style="margin-top:16px">
+    <tr><th>Trang</th><th>Organic</th><th>Explore (ms)</th><th>Rank tìm thấy</th></tr>
+    {% for p in debug_manifest.pages_captured %}
+    <tr>
+      <td>{{ p.page }}</td>
+      <td>{{ p.organic_count }}</td>
+      <td>{{ p.explore_duration_ms or '—' }}</td>
+      <td>{{ p.rank_found or '—' }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>Action log & trace ({{ pagination.total }})</h2>
+  {% if actions %}
+  <ul class="timeline">
+    {% for a in actions %}
+    <li{% if a.action_type == 'trace' %} style="border-left-color:#1f6feb"{% elif a.action_type == 'error' %} style="border-left-color:#da3633"{% endif %}>
+      <div class="time">{{ a.timestamp.strftime('%d/%m/%Y %H:%M:%S') }}</div>
+      <div class="type">{{ a.action_type }}{% if a.action_type == 'trace' and a.action_data %} — {{ a.action_data }}{% endif %}</div>
+      {% if a.action_type != 'trace' or not a.action_data %}
+      <div class="params">{% if a.action_data %}{{ a.action_data }}{% else %}—{% endif %}</div>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% include "_pagination.html" %}
+  {% else %}
+  <p class="empty-state">Chưa có action/trace nào.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}SEO Session #{{ seo_session.id }}{% endblock %}
+{% block page_id %}seo-session{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>SEO Session #{{ seo_session.id }}</h1>
+  <p><a href="/seo">← Quay lại Theo dõi Ranking</a></p>
+</div>
+
+<div class="card">
+  <h2>Tóm tắt</h2>
+  <table class="meta-table">
+    <tr><th>Từ khóa</th><td>{{ seo_session.keyword }}</td></tr>
+    <tr><th>Website</th><td>{{ seo_session.website }}</td></tr>
+    <tr><th>Status</th><td><span class="badge badge-{{ seo_session.status.value }}">{{ seo_session.status.value }}</span></td></tr>
+    <tr><th>Rank</th><td>{% if seo_session.rank %}{{ seo_session.rank }} (trang {{ seo_session.serp_page }}){% else %}Không tìm thấy{% endif %}</td></tr>
+    <tr><th>URL kết quả</th><td>{% if seo_session.result_url %}<a href="{{ seo_session.result_url }}" target="_blank" rel="noopener">{{ seo_session.result_url }}</a>{% else %}—{% endif %}</td></tr>
+    <tr><th>Đã click</th><td>{{ 'Có' if seo_session.clicked else 'Không' }}</td></tr>
+    <tr><th>Proxy</th><td>{{ seo_session.proxy_ip or 'direct' }}{% if seo_session.proxy_endpoint %} ({{ seo_session.proxy_endpoint }}){% endif %}</td></tr>
+    <tr><th>Thời gian</th><td>{% if seo_session.duration_seconds %}{{ seo_session.duration_seconds }}s{% else %}—{% endif %}</td></tr>
+    {% if seo_session.error_message %}
+    <tr><th>Lỗi</th><td style="color:#f85149">{{ seo_session.error_message }}</td></tr>
+    {% endif %}
+  </table>
+</div>
+
+<div class="card">
+  <h2>Timeline hành vi ({{ pagination.total }} actions)</h2>
+  {% if actions %}
+  <ul class="timeline">
+    {% for a in actions %}
+    <li>
+      <div class="time">{{ a.created_at.strftime('%d/%m/%Y %H:%M:%S') }}</div>
+      <div class="type">{{ a.action_type }}</div>
+      <div class="params">{{ a.params_json }}</div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% include "_pagination.html" %}
+  {% else %}
+  <p class="empty-state">Không có action log.</p>
+  {% endif %}
+</div>
+{% endblock %}

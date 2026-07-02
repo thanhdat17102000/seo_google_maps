@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Theo dõi Ranking — SEO Google Search Tool{% endblock %}
+{% block page_id %}seo{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Theo dõi Ranking</h1>
+  <p>Search keyword trên Google, đo vị trí website trên SERP, lưu snapshot theo thời gian</p>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <h2>Tạo campaign SEO</h2>
+    <form id="seo-campaign-form">
+      <label for="seo-name">Tên campaign</label>
+      <input type="text" id="seo-name" placeholder="VD: Rank tracking tháng 3" required>
+
+      <label for="seo-website">Website cần theo dõi</label>
+      <input type="text" id="seo-website" placeholder="VD: example.com" required>
+
+      <label for="seo-keywords">Keywords (mỗi dòng một keyword)</label>
+      <textarea id="seo-keywords" placeholder="dịch vụ seo&#10;seo tại hà nội" required></textarea>
+
+      <button type="submit" class="btn">Tạo campaign</button>
+    </form>
+    <div id="seo-form-result"></div>
+  </div>
+
+  <div class="card">
+    <h2>Job đang chạy</h2>
+    <div id="seo-job-status" class="proxy-status">Đang tải...</div>
+    <div class="toolbar" style="margin-top:12px;">
+      <button type="button" class="btn btn-danger" id="btn-seo-cancel-job">Hủy job</button>
+    </div>
+    <p style="color:var(--muted);font-size:0.85rem;margin:16px 0 0;">
+      Proxy bật/tắt ở sidebar trái. Job SEO dùng Chrome thật + CDP.
+    </p>
+  </div>
+</div>
+
+<div class="card">
+  <h2>SEO campaigns</h2>
+  <div class="toolbar">
+    <button type="button" class="btn btn-secondary" id="btn-seo-refresh">Làm mới</button>
+  </div>
+  <div id="seo-campaigns-list"></div>
+  <div id="seo-campaigns-pagination" class="pagination-bar"></div>
+</div>
+
+<div class="card">
+  <h2>SEO sessions</h2>
+  <div class="toolbar">
+    <button type="button" class="btn btn-secondary" id="btn-seo-sessions-refresh">Làm mới</button>
+  </div>
+  <div id="seo-sessions-list"></div>
+  <div id="seo-sessions-pagination" class="pagination-bar"></div>
+</div>
+
+<div class="card" id="ranks">
+  <h2>Lịch sử thứ hạng</h2>
+  <div id="seo-rank-chart" class="chart-row"></div>
+  <div class="toolbar">
+    <button type="button" class="btn btn-secondary" id="btn-ranks-refresh">Làm mới</button>
+  </div>
+  <div id="seo-ranks-list"></div>
+  <div id="seo-ranks-pagination" class="pagination-bar"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    App.initSeo();
+  });
+</script>
+{% endblock %}
